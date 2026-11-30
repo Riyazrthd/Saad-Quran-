@@ -69,9 +69,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${jakarta.variable} ${cormorant.variable} ${amiri.variable} ${notoArabic.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#FAF8F0] text-[#242A27] selection:bg-[#C6A15B]/30 selection:text-[#123D32]">
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col bg-[#FAF8F0] text-[#242A27] selection:bg-[#C6A15B]/30 selection:text-[#123D32]"
+      >
         {children}
       </body>
     </html>
