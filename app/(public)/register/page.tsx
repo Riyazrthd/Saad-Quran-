@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { SUPPORTED_TIMEZONES, detectBrowserTimezone } from "@/lib/timezone";
-import { CheckCircle2, Loader2, AlertCircle, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Loader2, AlertCircle, ShieldCheck, Globe, Users } from "lucide-react";
 import { BrandCrest } from "@/components/ui/IslamicPattern";
 
 export default function RegisterPage() {
@@ -31,7 +31,7 @@ export default function RegisterPage() {
 
     if (accountType === "student" && isMinor) {
       setError(
-        "Students under 18 must be registered by a Parent or Legal Guardian. Please select 'Parent / Guardian Account'."
+        "Students under 18 must be registered by a Parent or Legal Guardian. Please select 'Parent / Guardian'."
       );
       return;
     }
@@ -60,7 +60,7 @@ export default function RegisterPage() {
             whatsapp: whatsapp.trim(),
             country,
             timezone,
-            role: accountType, // Server trigger restricts to student or parent only
+            role: accountType,
             guardian_consent: guardianConsent,
             is_minor: false,
           },
@@ -81,9 +81,9 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center py-12 px-4">
-        <div className="max-w-md w-full bg-white rounded-2xl p-8 border-2 border-[#C6A15B]/40 text-center space-y-4 shadow-lg">
-          <CheckCircle2 className="w-12 h-12 text-[#185B45] mx-auto" />
+      <div className="min-h-[calc(100vh-82px)] flex items-center justify-center py-6 px-4 islamic-pattern-light">
+        <div className="max-w-md w-full bg-white rounded-2xl p-7 border-2 border-[#C6A15B]/40 text-center space-y-4 shadow-lg">
+          <CheckCircle2 className="w-11 h-11 text-[#185B45] mx-auto" />
           <h1 className="font-serif-display text-3xl font-bold text-[#123D32]">
             Account Created
           </h1>
@@ -93,7 +93,7 @@ export default function RegisterPage() {
           </p>
           <Link
             href="/login"
-            className="inline-block px-6 py-3 rounded-xl bg-[#123D32] text-[#FAF8F0] text-sm font-semibold"
+            className="inline-block px-6 py-2.5 rounded-xl bg-[#123D32] text-[#FAF8F0] text-sm font-semibold"
           >
             Go to Login
           </Link>
@@ -103,195 +103,240 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center py-12 px-4 islamic-pattern-light">
-      <div className="w-full max-w-lg bg-white rounded-2xl p-8 border border-[#C6A15B]/40 shadow-lg space-y-6">
-        <div className="text-center space-y-2">
-          <BrandCrest className="w-11 h-11 mx-auto" />
-          <h1 className="font-serif-display text-3xl font-bold text-[#123D32]">
-            Student &amp; Parent Registration
-          </h1>
-          <p className="text-xs text-[#242A27]/70">
-            Children under 18 must be registered under a Parent / Guardian account.
-          </p>
+    <div className="min-h-[calc(100vh-82px)] flex items-center justify-center py-4 px-4 islamic-pattern-light">
+      <div className="w-full max-w-5xl bg-white rounded-2xl border border-[#C6A15B]/40 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        {/* Left Landscape Brand Panel */}
+        <div className="lg:col-span-5 islamic-pattern-bg text-[#FAF8F0] p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#C6A15B]/30">
+          <div className="space-y-4">
+            <div className="flex items-center gap-3">
+              <BrandCrest className="w-10 h-10 shrink-0" />
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#C6A15B] block">
+                  Saad Quran Academy
+                </span>
+                <h1 className="font-serif-display text-2xl sm:text-3xl font-bold leading-tight">
+                  Student &amp; Parent Portal
+                </h1>
+              </div>
+            </div>
+
+            <p className="text-sm font-serif-display text-[#C6A15B] italic">
+              &ldquo;Your Time. Your Pace. Your Quran Journey.&rdquo;
+            </p>
+
+            <div className="space-y-2.5 pt-2 text-xs text-[#FAF8F0]/85">
+              <div className="flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
+                <span>
+                  Children under 18 are registered under a Parent / Guardian account with
+                  full safeguarding protection.
+                </span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Users className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
+                <span>
+                  1-on-1 live classes with qualified male &amp; female Quran teachers.
+                </span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <Globe className="w-4 h-4 text-[#C6A15B] shrink-0 mt-0.5" />
+                <span>
+                  Automatic IANA time-zone scheduling for India, UK, USA, UAE, KSA,
+                  Canada &amp; Australia.
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-5 mt-5 border-t border-[#C6A15B]/25 text-xs text-[#FAF8F0]/80 flex flex-wrap items-center justify-between gap-2">
+            <span>Already have an account?</span>
+            <Link
+              href="/login"
+              className="px-3.5 py-1.5 rounded-lg bg-[#C6A15B] text-[#082F26] font-bold hover:bg-[#DFC388] transition-colors"
+            >
+              Sign In
+            </Link>
+          </div>
         </div>
 
-        {/* Account Type Switch */}
-        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAF8F0] border border-[#C6A15B]/30">
-          <button
-            type="button"
-            onClick={() => {
-              setAccountType("parent");
-              setIsMinor(false);
-            }}
-            className={`py-2.5 rounded-lg text-xs font-bold transition-colors ${
-              accountType === "parent"
-                ? "bg-[#123D32] text-[#FAF8F0]"
-                : "text-[#123D32] hover:bg-[#123D32]/5"
-            }`}
-          >
-            Parent / Guardian (For Kids)
-          </button>
-          <button
-            type="button"
-            onClick={() => setAccountType("student")}
-            className={`py-2.5 rounded-lg text-xs font-bold transition-colors ${
-              accountType === "student"
-                ? "bg-[#123D32] text-[#FAF8F0]"
-                : "text-[#123D32] hover:bg-[#123D32]/5"
-            }`}
-          >
-            Adult Student (18+)
-          </button>
-        </div>
-
-        {error && (
-          <div className="rounded-xl bg-red-50 border border-red-200 p-3.5 flex items-start gap-2.5 text-xs text-red-800">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleRegister} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32] mb-1">
-              {accountType === "parent" ? "Parent / Guardian Full Name *" : "Full Name *"}
-            </label>
-            <input
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-[#C6A15B]/40 text-sm"
-            />
+        {/* Right Landscape Form Panel */}
+        <div className="lg:col-span-7 p-5 sm:p-7 flex flex-col justify-center space-y-3.5">
+          {/* Account Type Switch */}
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#FAF8F0] border border-[#C6A15B]/30">
+            <button
+              type="button"
+              onClick={() => {
+                setAccountType("parent");
+                setIsMinor(false);
+              }}
+              className={`py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                accountType === "parent"
+                  ? "bg-[#123D32] text-[#FAF8F0]"
+                  : "text-[#123D32] hover:bg-[#123D32]/5"
+              }`}
+            >
+              Parent / Guardian (For Kids)
+            </button>
+            <button
+              type="button"
+              onClick={() => setAccountType("student")}
+              className={`py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                accountType === "student"
+                  ? "bg-[#123D32] text-[#FAF8F0]"
+                  : "text-[#123D32] hover:bg-[#123D32]/5"
+              }`}
+            >
+              Adult Student (18+)
+            </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32] mb-1">
-                Email Address *
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-[#C6A15B]/40 text-sm"
-              />
+          {error && (
+            <div className="rounded-xl bg-red-50 border border-red-200 p-2.5 flex items-start gap-2 text-xs text-red-800">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
             </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32] mb-1">
-                WhatsApp Number *
-              </label>
-              <input
-                type="tel"
-                required
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="+44 7700 900077"
-                className="w-full px-4 py-2.5 rounded-xl border border-[#C6A15B]/40 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32] mb-1">
-                Country *
-              </label>
-              <input
-                type="text"
-                required
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-[#C6A15B]/40 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32] mb-1">
-                Time Zone *
-              </label>
-              <select
-                value={timezone}
-                onChange={(e) => setTimezone(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-[#C6A15B]/40 bg-white text-sm"
-              >
-                {SUPPORTED_TIMEZONES.map((tz) => (
-                  <option key={tz.value} value={tz.value}>
-                    {tz.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32] mb-1">
-              Password (min 8 characters) *
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-[#C6A15B]/40 text-sm"
-            />
-          </div>
-
-          {accountType === "student" && (
-            <label className="flex items-center gap-2 text-xs text-[#242A27]/80">
-              <input
-                type="checkbox"
-                checked={isMinor}
-                onChange={(e) => setIsMinor(e.target.checked)}
-                className="accent-[#123D32]"
-              />
-              <span>I am under 18 years old (requires Parent/Guardian account)</span>
-            </label>
           )}
 
-          <label className="flex items-start gap-2.5 text-xs text-[#242A27]/85 bg-[#FAF8F0] p-3.5 rounded-xl border border-[#C6A15B]/25">
-            <input
-              type="checkbox"
-              required
-              checked={guardianConsent}
-              onChange={(e) => setGuardianConsent(e.target.checked)}
-              className="mt-0.5 accent-[#123D32]"
-            />
-            <span>
-              <ShieldCheck className="w-3.5 h-3.5 inline text-[#185B45] mr-1" />
-              I agree to the{" "}
-              <Link href="/terms" className="underline text-[#123D32]">
-                Terms
-              </Link>
-              ,{" "}
-              <Link href="/privacy-policy" className="underline text-[#123D32]">
-                Privacy Policy
-              </Link>
-              , and{" "}
-              <Link href="/child-safeguarding" className="underline text-[#123D32]">
-                Child Safeguarding Policy
-              </Link>
-              .
-            </span>
-          </label>
+          <form onSubmit={handleRegister} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32] mb-1">
+                  {accountType === "parent"
+                    ? "Parent / Guardian Name *"
+                    : "Full Name *"}
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Full name"
+                  className="w-full px-3 py-2 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                />
+              </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#123D32] text-[#FAF8F0] font-bold text-sm hover:bg-[#185B45] disabled:opacity-60 flex items-center justify-center gap-2"
-          >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            Create Account
-          </button>
-        </form>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32] mb-1">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full px-3 py-2 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                />
+              </div>
 
-        <p className="text-center text-xs text-[#242A27]/75">
-          Already registered?{" "}
-          <Link href="/login" className="font-semibold text-[#123D32] hover:underline">
-            Sign In
-          </Link>
-        </p>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32] mb-1">
+                  WhatsApp Number *
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                  placeholder="+44 7700 900077"
+                  className="w-full px-3 py-2 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32] mb-1">
+                  Country *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32] mb-1">
+                  Time Zone *
+                </label>
+                <select
+                  value={timezone}
+                  onChange={(e) => setTimezone(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#C6A15B]/40 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                >
+                  {SUPPORTED_TIMEZONES.map((tz) => (
+                    <option key={tz.value} value={tz.value}>
+                      {tz.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32] mb-1">
+                  Password (min 8 chars) *
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                />
+              </div>
+            </div>
+
+            {accountType === "student" && (
+              <label className="flex items-center gap-2 text-xs text-[#242A27]/80">
+                <input
+                  type="checkbox"
+                  checked={isMinor}
+                  onChange={(e) => setIsMinor(e.target.checked)}
+                  className="accent-[#123D32]"
+                />
+                <span>I am under 18 years old (requires Parent/Guardian account)</span>
+              </label>
+            )}
+
+            <label className="flex items-start gap-2 text-[11px] text-[#242A27]/85 bg-[#FAF8F0] p-2.5 rounded-xl border border-[#C6A15B]/25">
+              <input
+                type="checkbox"
+                required
+                checked={guardianConsent}
+                onChange={(e) => setGuardianConsent(e.target.checked)}
+                className="mt-0.5 accent-[#123D32]"
+              />
+              <span>
+                <ShieldCheck className="w-3.5 h-3.5 inline text-[#185B45] mr-1" />
+                I agree to the{" "}
+                <Link href="/terms" className="underline text-[#123D32]">
+                  Terms
+                </Link>
+                ,{" "}
+                <Link href="/privacy-policy" className="underline text-[#123D32]">
+                  Privacy Policy
+                </Link>
+                , and{" "}
+                <Link href="/child-safeguarding" className="underline text-[#123D32]">
+                  Child Safeguarding Policy
+                </Link>
+                .
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 rounded-xl bg-[#123D32] text-[#FAF8F0] font-bold text-sm hover:bg-[#185B45] disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+              Create Account
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );
