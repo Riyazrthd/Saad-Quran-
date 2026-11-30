@@ -95,13 +95,28 @@ export function AdminDashboardClient({
 
   const tz = profile.timezone || "UTC";
 
-  // Trial scheduling state
+  // Trial scheduling & follow-up state
   const [trialSchedule, setTrialSchedule] = useState<{
     id: string;
     teacher_id: string;
     meeting_link: string;
     status: string;
+    admin_notes: string;
   } | null>(null);
+
+  const [trialEnroll, setTrialEnroll] = useState<{
+    course_id: string;
+    classes_per_week: string;
+    currency: "INR" | "USD" | "GBP" | "AED";
+    monthly_fee: string;
+    submitting: boolean;
+  }>({
+    course_id: courses[0]?.id || "",
+    classes_per_week: "3",
+    currency: "INR",
+    monthly_fee: String(courses[0]?.monthly_fee_inr || 1800),
+    submitting: false,
+  });
 
   const [editingCourse, setEditingCourse] = useState<{
     id: string;
@@ -206,6 +221,7 @@ export function AdminDashboardClient({
         assigned_teacher_id: trialSchedule.teacher_id || null,
         meeting_link: trialSchedule.meeting_link || null,
         status: trialSchedule.status,
+        admin_notes: trialSchedule.admin_notes || null,
       })
       .eq("id", trialSchedule.id);
     if (!error) {
@@ -217,12 +233,54 @@ export function AdminDashboardClient({
                 assigned_teacher_id: trialSchedule.teacher_id || null,
                 meeting_link: trialSchedule.meeting_link || null,
                 status: trialSchedule.status as TrialBooking["status"],
+                admin_notes: trialSchedule.admin_notes || null,
               }
             : t
         )
       );
-      setTrialSchedule(null);
-      setStatusMsg("Trial booking updated.");
+      setStatusMsg("Trial follow-up & assignment saved.");
+    }
+  };
+
+  const handleEnrollFromTrial = async () => {
+    if (!trialSchedule) return;
+    setTrialEnroll((prev) => ({ ...prev, submitting: true }));
+    try {
+      const res = await fetch("/api/admin/enroll-from-trial", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          trial_id: trialSchedule.id,
+          course_id: trialEnroll.course_id,
+          teacher_id: trialSchedule.teacher_id || null,
+          classes_per_week: Number(trialEnroll.classes_per_week),
+          monthly_fee: Number(trialEnroll.monthly_fee),
+          currency: trialEnroll.currency,
+          admin_notes: trialSchedule.admin_notes,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setStatusMsg(json.error || "Unable to enroll student from trial.");
+      } else {
+        setTrials((prev) =>
+          prev.map((t) =>
+            t.id === trialSchedule.id ? { ...t, status: "enrolled" } : t
+          )
+        );
+        if (json.enrollment) {
+          setEnrollments((prev) => [json.enrollment as Enrollment, ...prev]);
+        }
+        if (json.payment) {
+          setPayments((prev) => [json.payment as PaymentRecord, ...prev]);
+        }
+        setTrialSchedule(null);
+        setStatusMsg(
+          "Student enrolled successfully! Active enrollment & first fee invoice created."
+        );
+      }
+    } finally {
+      setTrialEnroll((prev) => ({ ...prev, submitting: false }));
     }
   };
 
@@ -450,69 +508,250 @@ export function AdminDashboardClient({
             </div>
           </div>
 
-          {trialSchedule && (
-            <form
-              onSubmit={handleUpdateTrial}
-              className="p-4 rounded-xl bg-[#FAF8F0] border border-[#C6A15B]/40 space-y-3"
-            >
-              <h3 className="text-sm font-bold text-[#123D32]">
-                Schedule / Assign Trial Teacher
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <select
-                  value={trialSchedule.teacher_id}
-                  onChange={(e) =>
-                    setTrialSchedule({ ...trialSchedule, teacher_id: e.target.value })
-                  }
-                  className="px-3 py-2 rounded-lg border text-xs bg-white"
-                >
-                  <option value="">Select Teacher</option>
-                  {teachers.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.profile?.full_name || t.id} ({t.gender})
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="url"
-                  placeholder="Zoom / Google Meet Link"
-                  value={trialSchedule.meeting_link}
-                  onChange={(e) =>
-                    setTrialSchedule({ ...trialSchedule, meeting_link: e.target.value })
-                  }
-                  className="px-3 py-2 rounded-lg border text-xs bg-white"
-                />
-                <select
-                  value={trialSchedule.status}
-                  onChange={(e) =>
-                    setTrialSchedule({ ...trialSchedule, status: e.target.value })
-                  }
-                  className="px-3 py-2 rounded-lg border text-xs bg-white"
-                >
-                  <option value="pending">Pending</option>
-                  <option value="scheduled">Scheduled</option>
-                  <option value="completed">Completed</option>
-                  <option value="enrolled">Enrolled</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
+          {trialSchedule && (() => {
+            const activeTrial = trials.find((t) => t.id === trialSchedule.id);
+            const cleanWa = (activeTrial?.whatsapp || "").replace(/[^0-9]/g, "");
+            return (
+              <div className="p-5 rounded-2xl bg-[#FAF8F0] border-2 border-[#C6A15B]/50 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C6A15B]/25 pb-3">
+                  <div>
+                    <span className="text-[11px] font-mono font-bold text-[#C6A15B]">
+                      {activeTrial?.enquiry_code}
+                    </span>
+                    <h3 className="font-serif-display text-xl font-bold text-[#123D32]">
+                      Filled Form Details &amp; Follow-Up: {activeTrial?.student_name}
+                    </h3>
+                  </div>
+                  {cleanWa && (
+                    <a
+                      href={`https://wa.me/${cleanWa}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-3 py-1.5 rounded-lg bg-[#185B45] text-[#FAF8F0] text-xs font-semibold"
+                    >
+                      WhatsApp Family
+                    </a>
+                  )}
+                </div>
+
+                {/* All Filled Form Details */}
+                {activeTrial && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs bg-white p-4 rounded-xl border border-[#C6A15B]/20">
+                    <div>
+                      <span className="text-[#242A27]/60 block">Parent / Guardian</span>
+                      <strong>{activeTrial.parent_name || "Self (Adult)"}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">Student &amp; Age</span>
+                      <strong>
+                        {activeTrial.student_name} ({activeTrial.student_age} yrs)
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">Country &amp; Time Zone</span>
+                      <strong>
+                        {activeTrial.country} ({activeTrial.timezone})
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">Email</span>
+                      <strong>{activeTrial.email}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">WhatsApp</span>
+                      <strong>{activeTrial.whatsapp}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">Preferred Course</span>
+                      <strong>{activeTrial.preferred_course_name}</strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">Preferred Teacher</span>
+                      <strong className="capitalize">
+                        {activeTrial.preferred_teacher_gender.replace("_", " ")}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">Preferred Days &amp; Time</span>
+                      <strong>
+                        {activeTrial.preferred_days.join(", ")} @{" "}
+                        {activeTrial.preferred_time_slot}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-[#242A27]/60 block">Previous Experience</span>
+                      <strong>{activeTrial.previous_experience || "None mentioned"}</strong>
+                    </div>
+                    {activeTrial.message && (
+                      <div className="sm:col-span-2 lg:col-span-3">
+                        <span className="text-[#242A27]/60 block">Additional Message</span>
+                        <p className="text-[#123D32] font-medium">{activeTrial.message}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Step 1: Trial Schedule & Follow-Up Notes */}
+                <form onSubmit={handleUpdateTrial} className="space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#123D32]">
+                    Step 1 — Trial Scheduling &amp; Follow-Up
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <select
+                      value={trialSchedule.teacher_id}
+                      onChange={(e) =>
+                        setTrialSchedule({ ...trialSchedule, teacher_id: e.target.value })
+                      }
+                      className="px-3 py-2 rounded-lg border text-xs bg-white"
+                    >
+                      <option value="">Select Trial Teacher</option>
+                      {teachers.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.profile?.full_name || t.id} ({t.gender})
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="url"
+                      placeholder="Zoom / Google Meet Link"
+                      value={trialSchedule.meeting_link}
+                      onChange={(e) =>
+                        setTrialSchedule({ ...trialSchedule, meeting_link: e.target.value })
+                      }
+                      className="px-3 py-2 rounded-lg border text-xs bg-white"
+                    />
+                    <select
+                      value={trialSchedule.status}
+                      onChange={(e) =>
+                        setTrialSchedule({ ...trialSchedule, status: e.target.value })
+                      }
+                      className="px-3 py-2 rounded-lg border text-xs bg-white"
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="scheduled">Scheduled</option>
+                      <option value="completed">Completed</option>
+                      <option value="enrolled">Enrolled</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                  <input
+                    type="text"
+                    placeholder="Admin Follow-Up Notes (e.g., Called parent on WhatsApp, trial scheduled for 6 PM)"
+                    value={trialSchedule.admin_notes}
+                    onChange={(e) =>
+                      setTrialSchedule({ ...trialSchedule, admin_notes: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border text-xs bg-white"
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="submit"
+                      className="px-4 py-2 rounded-lg bg-[#123D32] text-[#FAF8F0] text-xs font-bold"
+                    >
+                      Save Follow-Up
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTrialSchedule(null)}
+                      className="px-4 py-2 rounded-lg border text-xs bg-white"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </form>
+
+                {/* Step 2: Convert Trial -> Enroll Student */}
+                {activeTrial?.status !== "enrolled" && (
+                  <div className="pt-4 border-t border-[#C6A15B]/30 space-y-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#185B45]">
+                      Step 2 — Convert &amp; Enroll Student
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <select
+                        value={trialEnroll.course_id}
+                        onChange={(e) => {
+                          const c = courses.find((x) => x.id === e.target.value);
+                          setTrialEnroll((prev) => ({
+                            ...prev,
+                            course_id: e.target.value,
+                            monthly_fee: c
+                              ? String(
+                                  prev.currency === "INR"
+                                    ? c.monthly_fee_inr
+                                    : c.monthly_fee_usd
+                                )
+                              : prev.monthly_fee,
+                          }));
+                        }}
+                        className="px-3 py-2 rounded-lg border text-xs bg-white"
+                      >
+                        {courses.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.title}
+                          </option>
+                        ))}
+                      </select>
+                      <select
+                        value={trialEnroll.classes_per_week}
+                        onChange={(e) =>
+                          setTrialEnroll({
+                            ...trialEnroll,
+                            classes_per_week: e.target.value,
+                          })
+                        }
+                        className="px-3 py-2 rounded-lg border text-xs bg-white"
+                      >
+                        <option value="2">2 classes / week</option>
+                        <option value="3">3 classes / week</option>
+                        <option value="5">5 classes / week</option>
+                      </select>
+                      <select
+                        value={trialEnroll.currency}
+                        onChange={(e) => {
+                          const curr = e.target.value as "INR" | "USD" | "GBP" | "AED";
+                          const c = courses.find((x) => x.id === trialEnroll.course_id);
+                          setTrialEnroll((prev) => ({
+                            ...prev,
+                            currency: curr,
+                            monthly_fee: c
+                              ? String(
+                                  curr === "INR" ? c.monthly_fee_inr : c.monthly_fee_usd
+                                )
+                              : prev.monthly_fee,
+                          }));
+                        }}
+                        className="px-3 py-2 rounded-lg border text-xs bg-white"
+                      >
+                        <option value="INR">INR (₹)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="AED">AED</option>
+                      </select>
+                      <input
+                        type="number"
+                        value={trialEnroll.monthly_fee}
+                        onChange={(e) =>
+                          setTrialEnroll({ ...trialEnroll, monthly_fee: e.target.value })
+                        }
+                        placeholder="Monthly Fee"
+                        className="px-3 py-2 rounded-lg border text-xs bg-white"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={trialEnroll.submitting}
+                      onClick={handleEnrollFromTrial}
+                      className="px-5 py-2.5 rounded-lg bg-[#C6A15B] text-[#082F26] text-xs font-bold hover:bg-[#DFC388] disabled:opacity-50"
+                    >
+                      {trialEnroll.submitting
+                        ? "Enrolling Student..."
+                        : "Enroll Student & Generate First Invoice"}
+                    </button>
+                  </div>
+                )}
               </div>
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#123D32] text-[#FAF8F0] text-xs font-bold"
-                >
-                  Save Trial Assignment
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTrialSchedule(null)}
-                  className="px-4 py-2 rounded-lg border text-xs"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
+            );
+          })()}
 
           {filteredTrials.length === 0 ? (
             <p className="text-sm text-[#242A27]/70">No trial bookings found.</p>
@@ -551,17 +790,38 @@ export function AdminDashboardClient({
                       <td className="py-3">
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() => {
+                            const matchedCourse =
+                              courses.find(
+                                (c) =>
+                                  c.id === tr.preferred_course_id ||
+                                  c.title === tr.preferred_course_name
+                              ) || courses[0];
+                            const isIndia =
+                              tr.country.toLowerCase() === "india";
+                            setTrialEnroll((prev) => ({
+                              ...prev,
+                              course_id: matchedCourse?.id || prev.course_id,
+                              currency: isIndia ? "INR" : "USD",
+                              monthly_fee: matchedCourse
+                                ? String(
+                                    isIndia
+                                      ? matchedCourse.monthly_fee_inr
+                                      : matchedCourse.monthly_fee_usd
+                                  )
+                                : prev.monthly_fee,
+                            }));
                             setTrialSchedule({
                               id: tr.id,
                               teacher_id: tr.assigned_teacher_id || "",
                               meeting_link: tr.meeting_link || "",
                               status: tr.status,
-                            })
-                          }
-                          className="px-3 py-1.5 rounded-lg bg-[#123D32] text-[#FAF8F0] font-semibold"
+                              admin_notes: tr.admin_notes || "",
+                            });
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[#123D32] text-[#FAF8F0] font-semibold whitespace-nowrap"
                         >
-                          Manage
+                          Details &amp; Follow Up
                         </button>
                       </td>
                     </tr>
