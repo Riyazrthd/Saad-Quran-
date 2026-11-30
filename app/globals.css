@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --emerald-green: #123D32;
+  --royal-green: #185B45;
+  --antique-gold: #C6A15B;
+  --antique-gold-light: #DFC388;
+  --warm-ivory: #FAF8F0;
+  --ivory-soft: #F3EFE0;
+  --dark-charcoal: #242A27;
+  --background: #FAF8F0;
+  --foreground: #242A27;
+}
+
+@theme inline {
+  --color-emerald-academy: #123D32;
+  --color-royal-academy: #185B45;
+  --color-gold-academy: #C6A15B;
+  --color-ivory-academy: #FAF8F0;
+  --color-charcoal-academy: #242A27;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-arabic: var(--font-amiri), var(--font-noto-arabic), serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--warm-ivory);
+  color: var(--dark-charcoal);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-serif-display {
+  font-family: var(--font-cormorant), Georgia, serif;
+}
+
+.font-arabic {
+  font-family: var(--font-amiri), var(--font-noto-arabic), serif;
+  direction: rtl;
+}
+
+/* Subtle Islamic Geometric Pattern Overlay */
+.islamic-pattern-bg {
+  background-color: #123D32;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C6A15B' stroke-opacity='0.12' stroke-width='1'%3E%3Cpath d='M40 0L49.5 30.5L80 40L49.5 49.5L40 80L30.5 49.5L0 40L30.5 30.5Z'/%3E%3Ccircle cx='40' cy='40' r='14'/%3E%3Cpath d='M12 12L68 12L68 68L12 68Z' stroke-opacity='0.06'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.islamic-pattern-light {
+  background-color: #FAF8F0;
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C6A15B' stroke-opacity='0.10' stroke-width='0.8'%3E%3Cpath d='M40 0L49.5 30.5L80 40L49.5 49.5L40 80L30.5 49.5L0 40L30.5 30.5Z'/%3E%3Ccircle cx='40' cy='40' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Mosque Arch Inspiration */
+.mosque-arch-top {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+}
+
+/* Glassmorphism Panel */
+.glass-ivory {
+  background: rgba(250, 248, 240, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-emerald {
+  background: rgba(18, 61, 50, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Gold Gradient Text */
+.text-gold-gradient {
+  background: linear-gradient(135deg, #C6A15B 0%, #E7CE93 50%, #B38A3E 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
