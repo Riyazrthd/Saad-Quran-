@@ -65,20 +65,20 @@ function LoginInner() {
   };
 
   return (
-    <div className="min-h-[75vh] flex items-center justify-center py-12 px-4 islamic-pattern-light">
-      <div className="w-full max-w-md bg-white rounded-2xl p-8 border border-[#C6A15B]/40 shadow-lg space-y-6">
-        <div className="text-center space-y-2">
-          <BrandCrest className="w-12 h-12 mx-auto" />
-          <h1 className="font-serif-display text-3xl font-bold text-[#123D32]">
+    <div className="min-h-[calc(100vh-82px)] flex items-center justify-center py-4 px-4 islamic-pattern-light">
+      <div className="w-full max-w-md bg-white rounded-2xl p-5 sm:p-6 border border-[#C6A15B]/40 shadow-lg space-y-3.5">
+        <div className="text-center space-y-1">
+          <BrandCrest className="w-9 h-9 mx-auto" />
+          <h1 className="font-serif-display text-2xl font-bold text-[#123D32]">
             Academy Portal Login
           </h1>
-          <p className="text-xs text-[#242A27]/70">
+          <p className="text-[11px] text-[#242A27]/70">
             Student, Parent, Teacher &amp; Administrator Access
           </p>
         </div>
 
         {setupNotice === "supabase-required" && (
-          <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">
+          <div className="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-900">
             Supabase connection is required to access protected dashboards. Configure{" "}
             <code>.env.local</code> and run the SQL migrations in{" "}
             <code>supabase/migrations/</code>.
@@ -86,51 +86,51 @@ function LoginInner() {
         )}
 
         {error && (
-          <div className="rounded-xl bg-red-50 border border-red-200 p-3.5 flex items-start gap-2.5 text-xs text-red-800">
+          <div className="rounded-xl bg-red-50 border border-red-200 p-2.5 flex items-start gap-2 text-xs text-red-800">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} className="space-y-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32] mb-1.5">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32] mb-1">
               Email Address
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-[#C6A15B] absolute left-3.5 top-3" />
+              <Mail className="w-4 h-4 text-[#C6A15B] absolute left-3 top-2.5" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
               />
             </div>
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#123D32]">
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#123D32]">
                 Password
               </label>
               <Link
                 href="/forgot-password"
-                className="text-xs font-semibold text-[#185B45] hover:underline"
+                className="text-[11px] font-semibold text-[#185B45] hover:underline"
               >
                 Forgot password?
               </Link>
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 text-[#C6A15B] absolute left-3.5 top-3" />
+              <Lock className="w-4 h-4 text-[#C6A15B] absolute left-3 top-2.5" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
+                className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#C6A15B]/40 text-sm focus:outline-none focus:ring-2 focus:ring-[#123D32]/30"
               />
             </div>
           </div>
@@ -138,14 +138,14 @@ function LoginInner() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-xl bg-[#123D32] text-[#FAF8F0] font-bold text-sm hover:bg-[#185B45] disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 rounded-xl bg-[#123D32] text-[#FAF8F0] font-bold text-sm hover:bg-[#185B45] disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Sign In to Dashboard
           </button>
         </form>
 
-        <div className="pt-4 border-t border-[#C6A15B]/20 text-center text-xs text-[#242A27]/75 space-y-2">
+        <div className="pt-2.5 border-t border-[#C6A15B]/20 text-center text-[11px] text-[#242A27]/75 space-y-1">
           <p>
             New to Saad Quran Academy?{" "}
             <Link href="/register" className="font-semibold text-[#123D32] hover:underline">
